@@ -1,55 +1,182 @@
 # LedFx AutoConnect for Android — SkidFx
 
-An Android version of [LedFx](https://github.com/LedFx/LedFx), with improved WLED device discovery and automatic recovery when a controller's IP address changes.
+**Music-reactive and vehicle-reactive LED lighting, directly from your Android device.**
 
-Based on the [Android port by broccoliboy](https://github.com/broccoliboy/ledfx-android). This project uses the LedFx **2.1.5** engine with Android-specific modifications.
+LedFx AutoConnect combines the powerful LedFx audio-reactive
+effects engine with intelligent WLED connectivity and real-time
+automotive lighting control.
+
+Designed for home lighting, custom vehicles, drift cars, show
+cars, performance vehicles and motorsport applications.
+
+## Download
+
+Download the latest Android APK from:
+
+**[Download LedFx AutoConnect](https://github.com/Skid-Fx/ledfx-autoconnect-android/releases/latest)**
 
 ## Features
 
+### Audio-Reactive Lighting
+
+- The complete LedFx audio-reactive effects library.
 - Run LedFx directly on a compatible Android device.
-- Control WLED controllers with real-time audio-reactive lighting effects.
-- **Find WLED controllers when adding devices:** In **Add Device → WLED**, tap the magnifying-glass button to search the phone's Wi-Fi and hotspot networks. Discovery lists a controller's name, IP address, and WLED version. Select a new controller and tap **ADD** to populate the IP address field, then complete the standard Add Device form.
-- **See already-added WLED controllers:** Devices already configured in LedFx still appear in discovery results, marked **Already Added**, and cannot be selected again.
-- Cancel a manual discovery scan without changing the IP address field or automatically creating a device.
-- Automatically reconnect to previously configured WLED controllers if their IP addresses change, including after switching supported networks.
-- Keep the LedFx service running while the Android screen is off, with Android-specific service lifecycle handling.
+- React to supported phone audio, including music and video.
+- Real-time control of WLED-powered LED lighting.
+- Customizable effects, colours, gradients and presets.
+- Android background service support.
 
-## Two different WLED discovery functions
+### Intelligent WLED Connectivity
 
-**Manual Add Device discovery** searches for available WLED controllers, including unconfigured devices. The user chooses a device; discovery never adds it automatically. Already-added devices appear as disabled entries.
+- Automatically reconnect to previously configured WLED
+  controllers when their IP addresses change.
+- Recover controller connections after supported network changes.
+- Discover WLED controllers on Wi-Fi and phone hotspot networks.
+- Display controller names, IP addresses and WLED versions.
+- Identify controllers that have already been added.
+- Monitor discovery progress and cancel scans when required.
+- Retain saved controller configurations.
 
-**AutoConnect** independently monitors previously configured WLED controllers and searches for their current IP addresses if communication fails or the network changes. AutoConnect does not require opening the Add Device dialog.
+Manual WLED discovery and automatic reconnection operate
+independently, allowing previously configured controllers to
+recover their connections without user intervention.
 
-Both use the Android network-interface detection used by the existing LedFx AutoConnect implementation. Manual discovery also reports scan progress and scanned networks.
+### Bluetooth Vehicle Integration
 
-## Downloads
+Connect supported vehicle data interfaces directly to
+LedFx AutoConnect.
 
-Download Android APKs from [SkidFx AutoConnect releases](https://github.com/Skid-Fx/ledfx-autoconnect-android/releases).
+- Bluetooth Low Energy (BLE) OBD-II connectivity.
+- Veepeak OBDCheck BLE adapter support.
+- SkidFx RevLink Bluetooth Classic connectivity.
+- Discover, add and manage Bluetooth devices.
+- Save multiple adapters and select the active device.
+- Automatically restore the saved device selection.
+- Independent Bluetooth connection and ECU data indicators.
+- Live vehicle telemetry through the Inspect Data interface.
 
-The Android release series uses tags such as `v2.1.5-android.3`. The suffix is specific to this Android fork; it does not change the underlying LedFx engine's `2.1.5` version.
+Supported vehicle measurements, where available:
 
-## Build from source
+| Measurement | Application |
+| --- | --- |
+| Engine RPM | Engine-speed-reactive lighting |
+| Vehicle speed | Speed-reactive lighting |
+| Throttle position | Throttle-reactive lighting |
+| ECU voltage | Live vehicle voltage monitoring |
 
-See **[BUILDING.md](BUILDING.md)** for the exact WSL/Ubuntu environment, pinned Android and frontend dependencies, all automation scripts, build instructions, APK verification, and wireless installation.
+### Vehicle-Reactive Lighting Effects
 
-The short version is:
+A dedicated Vehicle effects category provides three
+automotive lighting effects:
 
-```bash
-git clone https://github.com/Skid-Fx/ledfx-autoconnect-android.git
-cd ledfx-autoconnect-android
-git checkout skidfx-autoconnect
-# Frontend and backend are included in this repository
-./scripts/build_android.sh --prepare-only
-./scripts/build_android.sh
-```
+| Effect | Function |
+| --- | --- |
+| RPM | Lighting responds to engine speed |
+| SPEED | Lighting responds to vehicle speed |
+| TPS | Lighting responds to throttle position |
 
-The documented host prerequisites must be installed first. The build script prepares pinned dependencies and reuses caches; it is not a complete OS provisioning tool.
+Vehicle effects include:
 
-## Source and credits
+- Configurable operating ranges.
+- Customizable colour gradients.
+- Adjustable strobe activation thresholds.
+- Selectable strobe colours.
+- Configurable minimum values for RPM and TPS.
+- Live vehicle data smoothing and validation.
+- Lockable effect settings.
+- Persistent effect configurations.
 
-- [SkidFx AutoConnect Android source](https://github.com/Skid-Fx/ledfx-autoconnect-android)
-- [SkidFx modified LedFx engine](https://github.com/Skid-Fx/LedFx)
+Create custom shift lights, throttle-reactive accents,
+speed-reactive underglow and other dynamic automotive
+lighting effects.
+
+## SkidFx RevLink — Direct CAN Bus Integration
+
+**Connect your engine management system directly to your lighting.**
+
+SkidFx RevLink is a dedicated CAN-to-Bluetooth interface
+designed to bring real-time engine and vehicle data into
+LedFx AutoConnect without requiring a conventional
+OBD-II adapter.
+
+### ECU Integration Platforms
+
+- **Holley Terminator X**
+- **Holley Terminator X Max**
+- **Link ECU**
+- Additional aftermarket ECU and vehicle CAN bus platforms.
+
+RevLink development includes direct CAN integration with
+Holley Terminator X Max. Link ECU and additional CAN
+platforms are targeted as compatibility expands.
+
+Available measurements depend on the ECU, CAN protocol
+and supported RevLink firmware.
+
+### RevLink Features
+
+- Direct vehicle CAN bus communication.
+- Wireless Bluetooth communication with LedFx AutoConnect.
+- Real-time vehicle telemetry.
+- Engine RPM, throttle and speed-reactive lighting.
+- Customizable gradients and strobe effects.
+- Integration with WLED-powered automotive lighting.
+- Designed for performance vehicles, drift cars,
+  custom builds and motorsport applications.
+
+SkidFx RevLink extends LedFx beyond traditional
+music-reactive lighting, allowing lighting to respond
+directly to vehicle performance.
+
+RevLink hardware is separate from the Android application.
+
+## Follow SkidFx
+
+Follow **[@skid_fx_ on Instagram](https://www.instagram.com/skid_fx_/)**
+
+See automotive lighting projects, custom electronics,
+SkidFx RevLink demonstrations, product updates and
+new developments.
+
+## Installation
+
+1. Download the latest APK from the GitHub Releases page.
+2. Open the downloaded APK on your Android device.
+3. Allow installation from the selected source if prompted.
+4. Launch LedFx AutoConnect.
+5. Grant the required audio, network and Bluetooth permissions.
+6. Add your WLED controllers and supported Bluetooth devices.
+7. Select and configure your preferred lighting effects.
+
+Existing installations can normally be upgraded without
+losing saved settings when the APK signing identity matches.
+
+## Build from Source
+
+The Android application, customized LedFx backend, React
+frontend, build automation and required custom recipes
+are maintained together in this repository.
+
+See **[BUILDING.md](BUILDING.md)** for the complete
+development environment setup, dependency installation,
+Android compilation, APK verification and installation
+instructions.
+
+## Source and Credits
+
+- [SkidFx LedFx AutoConnect](https://github.com/Skid-Fx/ledfx-autoconnect-android)
 - [LedFx upstream](https://github.com/LedFx/LedFx)
-- [Original Android port](https://github.com/broccoliboy/ledfx-android)
+- [Original Android port by broccoliboy](https://github.com/broccoliboy/ledfx-android)
+- [SkidFx Instagram](https://www.instagram.com/skid_fx_/)
 
-LedFx is developed by the LedFx community. All applicable upstream copyright notices and licenses remain in effect. This is an independent, unofficial Android build and is not supported by the LedFx team.
+LedFx is developed by the LedFx community.
+
+This independent, unofficial Android build uses the LedFx
+2.1.5 engine with SkidFx Android and automotive enhancements.
+
+All applicable upstream copyright notices and licenses
+remain in effect.
+
+Vehicle-reactive lighting is intended for appropriate
+automotive, show and motorsport applications. Observe
+applicable lighting regulations when operating on public roads.

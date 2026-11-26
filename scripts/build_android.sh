@@ -283,8 +283,14 @@ if [ "$#" -ne 0 ]; then
 fi
 
 # Prepare and package the current React frontend before Android compilation.
+python3 scripts/update_build_label.py
 ./scripts/prepare_frontend.sh
 python3 scripts/sync_wled_scan_api.py
+python3 scripts/sync_bluetooth_api.py
+python3 scripts/sync_bluetooth_config.py
+
+# Refresh Vehicle Python sources in cached Android bundles.
+python3 scripts/sync_verify_vehicle.py sync
 
 # Refresh Android receiver bytecode using Python 3.11.
 # Cached distributions may otherwise package outdated receiver code.
@@ -309,3 +315,7 @@ python3 scripts/verify_android_manifest.py "$MANIFEST"
 APK="$PWD/bin/ledfxautoconnect-2.1.5-armeabi-v7a_arm64-v8a-debug.apk"
 
 python3 scripts/verify_apk_receiver.py "$APK"
+
+# Fail the build if either APK architecture contains stale Vehicle code.
+PYTHONPATH="$HOSTPY_HOME/Lib:$HOSTPY_SITE:$HOSTPY_HOME/build/lib.linux-x86_64-3.11" \
+    "$HOSTPY" scripts/sync_verify_vehicle.py verify "$APK"

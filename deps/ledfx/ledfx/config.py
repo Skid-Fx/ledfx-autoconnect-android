@@ -141,6 +141,8 @@ CORE_CONFIG_SCHEMA = vol.Schema(
         vol.Optional("port_s", default=8443): int,
         vol.Optional("dev_mode", default=False): bool,
         vol.Optional("devices", default=[]): list,
+        # Bluetooth OBD-II/CAN sensor inputs are not LED output devices.
+        vol.Optional("bluetooth_sensors", default=[]): list,
         vol.Optional("virtuals", default=[]): list,
         vol.Optional("audio", default={}): dict,
         vol.Optional("melbank_collection", default=[]): list,

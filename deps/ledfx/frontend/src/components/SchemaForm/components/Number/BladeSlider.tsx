@@ -14,8 +14,10 @@ const BladeSliderInner = ({
   disabled = undefined,
   marks = undefined,
   hideDesc = undefined,
-  full = undefined
-}: BladeSliderInnerProps) => {
+  full = undefined,
+  // Vehicle-only: type full numbers before saving them.
+  commitOnBlur = false
+}: BladeSliderInnerProps & { commitOnBlur?: boolean }) => {
   const classes = useStyles()
   const theme = useTheme()
 
@@ -35,6 +37,13 @@ const BladeSliderInner = ({
   }
 
   const handleInputChange = (event: any) => {
+    if (commitOnBlur) {
+      // Keep the user's draft local while typing 750 (not 7, 75, 750 updates).
+      // The original stock slider still commits immediately unless opted in.
+      const draft = event.target.value
+      setValue(draft === '' ? '' : Number(draft))
+      return
+    }
     if (value !== event.target.value) {
       setValue(event.target.value === '' ? '' : Number(event.target.value))
       if (event.target.value < schema.minimum) {
@@ -46,6 +55,17 @@ const BladeSliderInner = ({
     }
   }
   const handleBlur = () => {
+    if (commitOnBlur) {
+      // Clearing the whole field is an intermediate edit, not a request for 0.
+      // Blank/invalid entries revert; only the final validated value is saved.
+      const numeric = value === '' ? computedValue : Number(value)
+      const next = Number.isFinite(numeric)
+        ? Math.max(schema.minimum ?? 0, Math.min(schema.maximum, numeric))
+        : computedValue
+      setValue(next)
+      if (next !== computedValue) onChange(model_id, next)
+      return
+    }
     if (value < schema.minimum) {
       setValue(schema.minimum)
     } else if (value > schema.maximum) {
@@ -113,6 +133,9 @@ const BladeSliderInner = ({
         margin="dense"
         onChange={handleInputChange}
         onBlur={handleBlur}
+        onKeyDown={commitOnBlur ? (event) => {
+          if (event.key === 'Enter') event.currentTarget.blur()
+        } : undefined}
         endAdornment={model_id === 'delay_ms' ? 'ms\xa0' : null}
         inputProps={{
           step: step || (schema.maximum > 1 ? 0.1 : 0.01),
@@ -188,8 +211,9 @@ const BladeSlider = ({
   disabled = false,
   hideDesc = false,
   style = {},
-  full = false
-}: BladeSliderProps) => {
+  full = false,
+  commitOnBlur = false
+}: BladeSliderProps & { commitOnBlur?: boolean }) => {
   const classes = useStyles()
   const theme = useTheme()
   return variant === 'outlined' ? (
@@ -238,6 +262,7 @@ const BladeSlider = ({
         textfield={textfield}
         marks={marks}
         hideDesc={hideDesc}
+        commitOnBlur={commitOnBlur}
       />
     </Box>
   ) : (
@@ -252,6 +277,7 @@ const BladeSlider = ({
       textfield={textfield}
       marks={marks}
       hideDesc={hideDesc}
+      commitOnBlur={commitOnBlur}
     />
   )
 }

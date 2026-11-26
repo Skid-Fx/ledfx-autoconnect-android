@@ -44,16 +44,20 @@
 
 <body>
   <noscript>You need to enable JavaScript to run this app.</noscript>
+  <!-- SkidFx Android: unregister legacy service workers.
+       Do not clear application data or saved device settings. -->
   <script type="application/javascript">
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('serviceWorker.js', { scope: '.' }).then(function (registration) {
-          // Registration was successful
-          console.debug('ServiceWorker registration successful with scope: ', registration.scope);
-        }, function (err) {
-          // registration failed :(
-          console.debug('ServiceWorker registration failed: ', err);
-        });
+        navigator.serviceWorker.getRegistrations()
+          .then(function (registrations) {
+            registrations.forEach(function (registration) {
+              registration.unregister();
+            });
+          })
+          .catch(function (error) {
+            console.warn('Service worker cleanup failed:', error);
+          });
       });
     }
   </script>

@@ -437,6 +437,116 @@ class LedFxCore:
         # websockets and REST endpoints are fully ready before the UI opens.
         await self.http.start(get_ssl_certs(config_dir=self.config_dir))
 
+        # SkidFx Step 314: Start the manually selected Bluetooth vehicle.
+        # This runs inside the LedFx background service, independently
+        # of the Devices screen or Inspect Data dialog.
+        #
+        # On Android, Bluetooth failures are handled by the existing
+        # Vehicle worker without blocking LedFx or WLED operation.
+        # STEP 361: A saved adapter list must have one Active device.
+        # Repair older configurations that allowed no selection.
+        sensors = self.config.get("bluetooth_sensors", [])
+        if isinstance(sensors, list) and sensors:
+            valid = [
+                sensor for sensor in sensors
+                if isinstance(sensor, dict) and sensor.get("address")
+            ]
+            selected = next(
+                (
+                    sensor for sensor in valid
+                    if sensor.get("selected") is True
+                ),
+                valid[0] if valid else None,
+            )
+
+            if selected is not None:
+                selected_address = str(
+                    selected["address"]
+                ).upper()
+                changed = False
+
+                for sensor in valid:
+                    should_select = (
+                        str(sensor["address"]).upper()
+                        == selected_address
+                    )
+
+                    if should_select:
+                        if sensor.get("selected") is not True:
+                            sensor["selected"] = True
+                            changed = True
+                    elif "selected" in sensor:
+                        sensor.pop("selected", None)
+                        changed = True
+
+                if changed:
+                    try:
+                        from ledfx.config import save_config
+                        save_config(self.config, self.config_dir)
+                    except Exception:
+                        _LOGGER.exception(
+                            "Could not persist Active Bluetooth selection"
+                        )
+
+        selected_sensor = next(
+            (
+                sensor
+                for sensor in self.config.get("bluetooth_sensors", [])
+                if isinstance(sensor, dict)
+                and sensor.get("selected") is True
+            ),
+            None,
+        )
+
+        if selected_sensor is not None:
+            try:
+                # Only start this integration in Android's runtime.
+                from jnius import autoclass
+
+                autoclass("android.bluetooth.BluetoothAdapter")
+
+            except Exception:
+                _LOGGER.debug(
+                    "SkidFx vehicle auto-start skipped: "
+                    "Android Bluetooth runtime unavailable"
+                )
+
+            else:
+                try:
+                    from ledfx.vehicle_live import worker
+
+                    address = selected_sensor.get("address")
+                    protocol = selected_sensor.get("protocol")
+
+                    # Compatibility with RevLink devices saved
+                    # before the protocol field existed.
+                    if protocol is None:
+                        name = str(
+                            selected_sensor.get("name", "")
+                        ).strip().lower()
+
+                        protocol = (
+                            "revlink"
+                            if name == "skidfx_revlink"
+                            and selected_sensor.get("source") == "paired"
+                            else "elm327"
+                        )
+
+                    worker.start(address, protocol=protocol)
+
+                    _LOGGER.info(
+                        "SkidFx vehicle source started: %s (%s)",
+                        selected_sensor.get("name", "Unknown"),
+                        protocol,
+                    )
+
+                except Exception:
+                    # Vehicle input is optional. A Bluetooth problem
+                    # must not prevent LedFx or audio/WLED startup.
+                    _LOGGER.exception(
+                        "SkidFx vehicle source could not start"
+                    )
+
         # Only open the UI once devices and virtuals have been initialized
         if open_ui:
             self.open_ui()
@@ -513,6 +623,16 @@ class LedFxCore:
             _LOGGER.info(self.EXIT_CODES.get(exit_code, "Unknown exit code."))
             # Fire a shutdown event
             self.events.fire_event(LedFxShutdownEvent())
+            # SkidFx Step 314: Stop vehicle Bluetooth during shutdown.
+            # Closing the socket interrupts a pending Bluetooth read.
+            try:
+                from ledfx.vehicle_live import worker
+                worker.stop()
+            except Exception:
+                _LOGGER.exception(
+                    "SkidFx vehicle Bluetooth shutdown failed"
+                )
+
             _LOGGER.info("Stopping HTTP Server...")
             await self.http.stop()
 

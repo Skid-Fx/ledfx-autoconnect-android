@@ -40,13 +40,13 @@ const EffectTypeDialog = ({ value, onChange, groups, showFilter, title }: Effect
             groups[c].flatMap((e: any) => [{ value: e.id, label: e.name, group: c }])
         )
         .filter((e: any) => !!e?.value)
+        // STEP 230 VEHICLE-FIRST: preserve stock category order after Vehicle.
         .sort((a, b) => {
-          const order = ['Non-Reactive', 'BPM', 'Classic', 'Atmospheric', '2D', 'Matrix']
-          return order.indexOf(a.group) - order.indexOf(b.group)
-        })
-        .sort((a, b) => {
-          const order = ['Diagnostic']
-          return order.indexOf(a.group) - order.indexOf(b.group)
+          const order = ['Vehicle', 'Diagnostic', 'Non-Reactive', 'BPM', 'Classic', 'Atmospheric', '2D', 'Matrix']
+          const aIndex = order.indexOf(a.group)
+          const bIndex = order.indexOf(b.group)
+          const rank = (index: number) => index === -1 ? order.length : index
+          return rank(aIndex) - rank(bIndex)
         })
     ],
     [groups, formats]
@@ -161,7 +161,7 @@ const EffectTypeDialog = ({ value, onChange, groups, showFilter, title }: Effect
               className={classes.FormToggleWrapper}
             >
               {groups &&
-                Object.keys(groups).map((c, i) => (
+                Object.keys(groups).sort((a, b) => Number(b === 'Vehicle') - Number(a === 'Vehicle')).map((c, i) => (
                   <ToggleButton className={classes.FormToggle} key={i} value={c} aria-label={c}>
                     {c}
                   </ToggleButton>

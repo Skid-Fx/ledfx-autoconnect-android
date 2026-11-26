@@ -45,6 +45,30 @@ def main():
         actions=['com.skidfx.ledfxautoconnect.EXIT_APP']
     ).start()
     
+    # Bluetooth access is optional. Request it only when the user
+    # explicitly selects Bluetooth functionality in the LedFx UI.
+    def request_bluetooth_permission(context, intent):
+        try:
+            BuildVersion = autoclass("android.os.Build$VERSION")
+
+            # Android 11 and older use manifest Bluetooth permissions.
+            if BuildVersion.SDK_INT < 31:
+                return
+
+            bluetooth_connect = "android.permission.BLUETOOTH_CONNECT"
+
+            if not check_permission(bluetooth_connect):
+                request_permissions([bluetooth_connect])
+
+        except Exception:
+            logger.exception("Could not request Bluetooth permission")
+
+    bluetooth_permission_receiver = BroadcastReceiver(
+        request_bluetooth_permission,
+        actions=["com.skidfx.ledfxautoconnect.REQUEST_BLUETOOTH_PERMISSION"]
+    )
+    bluetooth_permission_receiver.start()
+
     if is_leanback():
         serve_leanback()
     else:

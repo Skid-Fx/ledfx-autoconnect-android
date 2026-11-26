@@ -3,6 +3,7 @@ import { makeStyles } from '@mui/styles'
 import { Alert, Collapse } from '@mui/material'
 import useStore from '../../store/useStore'
 import DeviceCard from './DeviceCard/DeviceCard.wrapper'
+import BluetoothSavedDevices from './BluetoothSavedDevices'
 import NoYet from '../../components/NoYet'
 import { useNavigate } from 'react-router-dom'
 import { useSubscription } from '../../utils/Websocket/WebSocketProvider'
@@ -174,6 +175,7 @@ const Devices = () => {
           <NoYet type="Device" />
         )}
       </div>
+      <BluetoothSavedDevices />
     </div>
   )
 }

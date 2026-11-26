@@ -1,6 +1,7 @@
 import { Fab, IconButton, useTheme } from '@mui/material'
 import { AddSharp as Add, ElectricalServices } from '@mui/icons-material'
 import { useState } from 'react'
+import AddBluetoothDeviceDialog from '../Dialogs/AddBluetoothDeviceDialog'
 import useStore from '../../store/useStore'
 import GlobalActionBar from '../GlobalActionBar'
 import BladeIcon from '../Icons/BladeIcon/BladeIcon'
@@ -17,6 +18,7 @@ const AddButton = ({ className, style, setBackdrop, sx }: AddButtonProps) => {
   const openAddInt = useStore((state) => state.setDialogOpenAddIntegration)
 
   const [anchorEl, setAnchorEl] = useState<AnchorState>(null)
+  const [bluetoothOpen, setBluetoothOpen] = useState(false)
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget)
@@ -35,6 +37,15 @@ const AddButton = ({ className, style, setBackdrop, sx }: AddButtonProps) => {
       description: 'New light hardware',
       action: () => {
         openAddDevice(true)
+        handleClose()
+      }
+    },
+    {
+      icon: <BladeIcon name="mdi:bluetooth" />,
+      name: 'Add Bluetooth Device',
+      description: 'OBD-II and CAN adapters',
+      action: () => {
+        setBluetoothOpen(true)
         handleClose()
       }
     },
@@ -101,6 +112,10 @@ const AddButton = ({ className, style, setBackdrop, sx }: AddButtonProps) => {
           ))}
         </StyledMenu>
       </AddBWrapper>
+      <AddBluetoothDeviceDialog
+        open={bluetoothOpen}
+        onClose={() => setBluetoothOpen(false)}
+      />
       <div className={`showHd ${classes.globalWrapper}`}>
         <GlobalActionBar className={classes.globalActionBar} height={15} type="icon" />
         <AddBWrapper className={className}>

@@ -26,7 +26,7 @@ import openrgbLogo from '../../icons/png/openrgb.png'
 import fx from '../../components/Icons/FX.svg'
 import { Device, Virtual } from '../../api/ledfx.types'
 import { SiTypescript } from 'react-icons/si'
-import { SKIDFX_VERSION } from '../../config/skidfxRelease'
+import { SKIDFX_BUILD_LABEL } from '../../config/skidfxRelease'
 
 const Dashboard = () => {
   const theme = useTheme()
@@ -679,7 +679,7 @@ const Dashboard = () => {
         >
           <Alert variant="outlined" severity="info">
             <AlertTitle>
-              LedFx for Android - <strong>SkidFx Alpha Build {SKIDFX_VERSION}</strong>
+              LedFx for Android - <strong>SkidFx Alpha Build {SKIDFX_BUILD_LABEL}</strong>
             </AlertTitle>
             <Typography variant="body2" sx={{ mt: 2 }}>
               This is an unofficial build of LedFx for Android. It is not supported by the LedFx team.

@@ -40,4 +40,20 @@ for TEMPLATE in "${TEMPLATES[@]}"; do
     fi
 done
 
+# Patch WebView sources in the upstream bootstrap and generated distribution.
+# Reapply on every build so regenerated Android sources receive this fix.
+WEBVIEW_SOURCES=(
+    "$P4A_DIR/pythonforandroid/bootstraps/webview/build/src/main/java/org/kivy/android/PythonActivity.java"
+    ".buildozer/android/platform/build-armeabi-v7a_arm64-v8a/build/bootstrap_builds/webview/src/main/java/org/kivy/android/PythonActivity.java"
+    ".buildozer/android/platform/build-armeabi-v7a_arm64-v8a/dists/ledfxautoconnect/src/main/java/org/kivy/android/PythonActivity.java"
+)
+
+for SOURCE in "${WEBVIEW_SOURCES[@]}"; do
+    if [ -f "$SOURCE" ]; then
+        python3 scripts/patch_webview_cache.py "$SOURCE"
+    else
+        echo "INFO: WebView source not generated yet: $SOURCE"
+    fi
+done
+
 echo "PASS: Android build preparation completed"

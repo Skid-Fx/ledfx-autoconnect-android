@@ -32,3 +32,6 @@ Thumbs.db
 *.key
 .env
 .env.*
+
+# Temporary development step backups
+*.step[0-9]*.bak
